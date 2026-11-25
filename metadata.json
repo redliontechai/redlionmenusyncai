@@ -1,0 +1,6 @@
+
+{
+  "name": "Torres Consulting AI Redesign",
+  "description": "A modern, AI-focused redesign for Torres Consulting, featuring predictive infrastructure services and a sleek enterprise UI.",
+  "requestFramePermissions": ["microphone"]
+}
