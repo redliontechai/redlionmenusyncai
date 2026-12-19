@@ -39,11 +39,10 @@ async function buildAndZip(edition) {
     await run('cmd.exe', ['/c', 'npx', 'tsc', '-b'], env);
     await run('cmd.exe', ['/c', 'npx', 'vite', 'build'], env);
     await run(
-      'powershell.exe',
+      'python',
       [
-        '-NoProfile',
-        '-Command',
-        `Compress-Archive -Path 'dist\\*' -DestinationPath '${zipPath}' -Force`,
+        '-c',
+        `import os, zipfile; zf = zipfile.ZipFile(r'${zipPath}', 'w', zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), 'dist').replace(os.sep, '/')) for r, _, fs in os.walk('dist') for f in fs]; zf.close()`,
       ],
       env
     );
