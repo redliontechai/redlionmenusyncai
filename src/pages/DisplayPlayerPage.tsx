@@ -43,6 +43,7 @@ import {
   playPromoAttentionChime,
   playChefRecommendationChime,
 } from '../utils/soundEffects';
+import { IS_ONE_EDITION } from '../config/edition';
 
 interface DisplayPlayerPageProps {
   embeddedScreenId?: string;
@@ -156,6 +157,7 @@ export const DisplayPlayerPage: React.FC<DisplayPlayerPageProps> = ({
   const hudTimeoutRef = useRef<number | null>(null);
 
   const revealHudTemporarily = () => {
+    if (IS_ONE_EDITION) return; // Edición ONE: modo cartelera fija sin controles en pantalla
     setShowHudControls(true);
     if (hudTimeoutRef.current) {
       window.clearTimeout(hudTimeoutRef.current);
@@ -802,8 +804,8 @@ export const DisplayPlayerPage: React.FC<DisplayPlayerPageProps> = ({
         </div>
       )}
 
-      {/* Hover Kiosk Controls Bar (Auto-hides after 4.5s on TV when remote is idle + manual close X) */}
-      {!embeddedMode && (
+      {/* Hover Kiosk Controls Bar (Disabled in ONE fixed signage mode; auto-hides after 5s in FLEX) */}
+      {!embeddedMode && !IS_ONE_EDITION && (
         <div
           onClick={(e) => {
             e.stopPropagation();

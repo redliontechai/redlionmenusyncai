@@ -5,7 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:flex": "node scripts/run-edition.mjs dev flex",
+    "dev:one": "node scripts/run-edition.mjs dev one",
     "build": "tsc -b && vite build",
+    "build:flex": "node scripts/run-edition.mjs build flex",
+    "build:one": "node scripts/run-edition.mjs build one",
+    "release:all": "node scripts/package-editions.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

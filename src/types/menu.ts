@@ -1,5 +1,39 @@
 export type SubscriptionPlan = 'starter' | 'pro' | 'business' | 'enterprise';
 export type HardwareModality = 'saas_byod' | 'haas_rental' | 'financing_12m';
+export type BillingCycle = 'monthly' | 'quarterly' | 'semiannual' | 'one_time';
+export type HostingMode = 'client_hosting' | 'redlion_annual';
+
+export interface LicenseInfo {
+  edition: 'flex' | 'one';
+  billing_cycle: BillingCycle;
+  starts_at: string;          // YYYY-MM-DD
+  expires_at: string | null;  // YYYY-MM-DD (null para ONE pago único)
+  hosting_mode: HostingMode;
+  domain_bound: string;
+  notes?: string;
+}
+
+export type ChangeRequestType =
+  | 'price_batch'
+  | 'add_remove_dish'
+  | 'promo_video_swap'
+  | 'design_change'
+  | 'major_change';
+
+export type ChangeRequestStatus = 'pending' | 'quoted' | 'invoiced' | 'published';
+
+export interface ChangeRequest {
+  id: string;
+  client_name: string;
+  edition: 'flex' | 'one';
+  type: ChangeRequestType;
+  description: string;
+  amount_usd: number;
+  status: ChangeRequestStatus;
+  invoice_ref?: string;
+  created_at: string;
+  updated_at: string;
+}
 export type ScreenOrientation = 'landscape' | 'portrait';
 export type LayoutTemplate = 'classic_grid' | 'split_promo' | 'portrait_totem' | 'drive_thru';
 export type ScreenStatus = 'online' | 'offline';
@@ -46,6 +80,7 @@ export interface Organization {
   fda_calorie_compliance: boolean;
   currency_symbol: string;
   branding: OrganizationBranding;
+  license?: LicenseInfo;
 }
 
 export interface Branch {
@@ -168,6 +203,7 @@ export interface MenuAppState {
   schedules: Schedule[];
   flashPromotions: FlashPromotion[];
   syncLogs: SyncEventLog[];
+  changeRequests?: ChangeRequest[];
   lastSyncedAt: string;
   simulatedTimeOverride: string | null;
   // Permite disparar un Spot Comercial Pantalla Completa en vivo hacia una TV o todas

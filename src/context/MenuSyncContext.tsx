@@ -1,8 +1,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   Category,
+  ChangeRequest,
+  ChangeRequestStatus,
+  ChangeRequestType,
   FlashPromotion,
   LayoutTemplate,
+  LicenseInfo,
   MenuAppState,
   Organization,
   OrganizationBranding,
@@ -13,6 +17,7 @@ import {
   SyncEventLog,
   VideoDisplayMode,
 } from '../types/menu';
+import { APP_EDITION } from '../config/edition';
 import { INITIAL_MENU_STATE } from '../data/seedData';
 import {
   BROADCAST_CHANNEL_NAME,
@@ -83,6 +88,21 @@ interface MenuSyncContextType {
     orgUpdates: Partial<Organization>,
     brandingUpdates: Partial<OrganizationBranding>
   ) => void;
+  updateLicenseInfo: (updates: Partial<LicenseInfo>) => void;
+  addChangeRequest: (params: {
+    client_name: string;
+    edition: 'flex' | 'one';
+    type: ChangeRequestType;
+    description: string;
+    amount_usd: number;
+    invoice_ref?: string;
+  }) => void;
+  updateChangeRequestStatus: (
+    id: string,
+    status: ChangeRequestStatus,
+    invoiceRef?: string
+  ) => void;
+  deleteChangeRequest: (id: string) => void;
   simulatePosWebhookEvent: (
     posName: 'Toast POS' | 'Square POS' | 'Clover POS',
     action: '86_RANDOM' | 'RESTORE_ALL' | 'HAPPY_HOUR_PRICES'
@@ -117,7 +137,15 @@ function normalizeHydratedState(rawState: MenuAppState): MenuAppState {
         ...(rawState.organization?.branding || {}),
         default_promo_video_url: defaultVideoUrl,
       },
+      license: {
+        ...INITIAL_MENU_STATE.organization.license!,
+        ...(rawState.organization?.license || {}),
+        edition: APP_EDITION,
+      },
     },
+    changeRequests: Array.isArray(rawState.changeRequests)
+      ? rawState.changeRequests
+      : INITIAL_MENU_STATE.changeRequests || [],
     products: (rawState.products || INITIAL_MENU_STATE.products).map((p) => ({
       ...p,
       image_url:
@@ -812,6 +840,102 @@ export const MenuSyncProvider: React.FC<{ children: React.ReactNode }> = ({
     triggerSavedToast('¡Marca, Logo y Colores guardados permanentemente!');
   };
 
+  const updateLicenseInfo = (updates: Partial<LicenseInfo>) => {
+    commitAndBroadcast(
+      (prev) => ({
+        ...prev,
+        organization: {
+          ...prev.organization,
+          license: {
+            ...INITIAL_MENU_STATE.organization.license!,
+            ...(prev.organization.license || {}),
+            ...updates,
+          },
+        },
+      }),
+      {
+        type: 'BRANDING_UPDATE',
+        source: 'Backoffice Admin',
+        message: `Licencia actualizada (${updates.billing_cycle || updates.expires_at || 'ajustes'})`,
+      }
+    );
+    triggerSavedToast('Licencia y vigencia actualizadas');
+  };
+
+  const addChangeRequest = (params: {
+    client_name: string;
+    edition: 'flex' | 'one';
+    type: ChangeRequestType;
+    description: string;
+    amount_usd: number;
+    invoice_ref?: string;
+  }) => {
+    const nowIso = new Date().toISOString();
+    const newReq: ChangeRequest = {
+      id: `chg-${Date.now()}`,
+      client_name: params.client_name.trim() || state.organization.name,
+      edition: params.edition,
+      type: params.type,
+      description: params.description.trim(),
+      amount_usd: Number(params.amount_usd) || 0,
+      status: 'pending',
+      invoice_ref: params.invoice_ref?.trim() || '',
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    commitAndBroadcast(
+      (prev) => ({
+        ...prev,
+        changeRequests: [newReq, ...(prev.changeRequests || [])],
+      }),
+      {
+        type: 'BRANDING_UPDATE',
+        source: 'Backoffice Admin',
+        message: `Nueva solicitud de cambio registrada ($${newReq.amount_usd.toFixed(2)} USD): ${newReq.description}`,
+      }
+    );
+    triggerSavedToast('Solicitud de cambio registrada');
+  };
+
+  const updateChangeRequestStatus = (
+    id: string,
+    status: ChangeRequestStatus,
+    invoiceRef?: string
+  ) => {
+    const nowIso = new Date().toISOString();
+    commitAndBroadcast(
+      (prev) => ({
+        ...prev,
+        changeRequests: (prev.changeRequests || []).map((req) =>
+          req.id === id
+            ? {
+                ...req,
+                status,
+                invoice_ref:
+                  invoiceRef !== undefined ? invoiceRef : req.invoice_ref,
+                updated_at: nowIso,
+              }
+            : req
+        ),
+      }),
+      {
+        type: 'BRANDING_UPDATE',
+        source: 'Backoffice Admin',
+        message: `Solicitud ${id} actualizada a estado: ${status.toUpperCase()}`,
+      }
+    );
+    triggerSavedToast('Estado de solicitud actualizado');
+  };
+
+  const deleteChangeRequest = (id: string) => {
+    commitAndBroadcast((prev) => ({
+      ...prev,
+      changeRequests: (prev.changeRequests || []).filter((r) => r.id !== id),
+    }));
+    triggerSavedToast('Solicitud eliminada del historial');
+  };
+
   const simulatePosWebhookEvent = (
     posName: 'Toast POS' | 'Square POS' | 'Clover POS',
     action: '86_RANDOM' | 'RESTORE_ALL' | 'HAPPY_HOUR_PRICES'
@@ -927,6 +1051,10 @@ export const MenuSyncProvider: React.FC<{ children: React.ReactNode }> = ({
         updateOrganizationSettings,
         updateOrganizationBranding,
         saveFullBrandProfile,
+        updateLicenseInfo,
+        addChangeRequest,
+        updateChangeRequestStatus,
+        deleteChangeRequest,
         simulatePosWebhookEvent,
         resetDemoData,
       }}

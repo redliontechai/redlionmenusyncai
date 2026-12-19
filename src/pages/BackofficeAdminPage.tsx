@@ -35,10 +35,19 @@ import {
   Play,
   BellRing,
   Instagram,
+  Receipt,
+  Lock,
+  AlertTriangle,
 } from 'lucide-react';
 import { useMenuSync } from '../context/MenuSyncContext';
 import { BrandLogoIcon, DisplayPlayerPage } from './DisplayPlayerPage';
 import { InstagramContentGenerator } from '../components/InstagramContentGenerator';
+import {
+  LicenseAndChangesTab,
+  getLicenseExpiryStatus,
+} from '../components/LicenseAndChangesTab';
+import { lockAgencySession } from '../components/AgencyPinGate';
+import { APP_VERSION, EDITION_META, IS_ONE_EDITION } from '../config/edition';
 import {
   CardStylePreset,
   FontStylePreset,
@@ -64,7 +73,8 @@ type AdminTab =
   | 'dayparting'
   | 'flash_promos'
   | 'instagram_ai'
-  | 'pos_webhooks';
+  | 'pos_webhooks'
+  | 'license_billing';
 
 const COLOR_THEME_PRESETS: Array<{
   name: string;
@@ -455,6 +465,11 @@ export const BackofficeAdminPage: React.FC = () => {
     a.click();
   };
 
+  const licenseExpiry = getLicenseExpiryStatus(state.organization.license);
+  const pendingChangeRequestsCount = (state.changeRequests || []).filter(
+    (r) => r.status !== 'published'
+  ).length;
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
       {/* FLOATING SAVE CONFIRMATION TOAST */}
@@ -502,11 +517,14 @@ export const BackofficeAdminPage: React.FC = () => {
                   borderColor: `${branding.primary_color}50`,
                 }}
               >
-                Plan {state.organization.plan.toUpperCase()}
+                {EDITION_META.name} • {state.organization.plan.toUpperCase()}
+              </span>
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800">
+                v{APP_VERSION}
               </span>
             </div>
             <p className="text-[11px] text-zinc-400">
-              Red Lion MenuSync AI • Sincronización Realtime &lt;100ms &amp; Kiosk Offline 35 días
+              Red Lion MenuSync AI • {EDITION_META.tagline}
             </p>
           </div>
         </div>
@@ -574,6 +592,20 @@ export const BackofficeAdminPage: React.FC = () => {
             <span>{showSplitSimulator ? 'Ocultar TV' : 'Vista TV en Vivo'}</span>
           </button>
 
+          {IS_ONE_EDITION && (
+            <button
+              onClick={() => {
+                lockAgencySession();
+                window.location.reload();
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer"
+              title="Cerrar sesión de Agencia Red Lion y bloquear /admin con PIN"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Bloquear PIN</span>
+            </button>
+          )}
+
           <Link
             to={`/player?screen=${effectivePreviewScreenId}`}
             target="_blank"
@@ -588,6 +620,35 @@ export const BackofficeAdminPage: React.FC = () => {
           </Link>
         </div>
       </header>
+
+      {/* DISCREET RENTAL EXPIRY WARNING BANNER (FLEX EDITION, <= 7 DAYS OR EXPIRED) */}
+      {(licenseExpiry.status === 'expiring_soon' ||
+        licenseExpiry.status === 'expired') && (
+        <div
+          className={`px-5 py-2 border-b text-xs flex flex-wrap items-center justify-between gap-2 ${
+            licenseExpiry.status === 'expired'
+              ? 'bg-red-950/80 border-red-700/70 text-red-200'
+              : 'bg-amber-950/60 border-amber-700/50 text-amber-200'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>
+              {licenseExpiry.status === 'expired'
+                ? `Tu renta ${EDITION_META.name} venció hace ${Math.abs(
+                    licenseExpiry.daysLeft || 0
+                  )} día(s) (${state.organization.license?.expires_at}). Renueva para evitar interrupciones.`
+                : `Aviso: tu renta ${EDITION_META.name} vence en ${licenseExpiry.daysLeft} día(s) (${state.organization.license?.expires_at}).`}
+            </span>
+          </div>
+          <button
+            onClick={() => handleTabChange('license_billing')}
+            className="px-3 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-white/20 text-[11px] font-bold text-white cursor-pointer"
+          >
+            Ver Licencia &amp; Renovar →
+          </button>
+        </div>
+      )}
 
       {/* BODY LAYOUT: SIDEBAR + MAIN WORKSPACE + LIVE KIOSK SPLIT PREVIEW */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
@@ -655,6 +716,18 @@ export const BackofficeAdminPage: React.FC = () => {
               onClick={() => handleTabChange('pos_webhooks')}
               icon={<Webhook className="w-4 h-4" />}
               label="Integración POS & FDA"
+            />
+            <SidebarTabButton
+              active={activeTab === 'license_billing'}
+              onClick={() => handleTabChange('license_billing')}
+              icon={<Receipt className="w-4 h-4" />}
+              label="Licencia & Cambios"
+              badge={
+                pendingChangeRequestsCount > 0
+                  ? `${pendingChangeRequestsCount} pend.`
+                  : EDITION_META.code
+              }
+              badgeColor={pendingChangeRequestsCount > 0 ? 'amber' : 'emerald'}
             />
           </nav>
 
@@ -2769,6 +2842,11 @@ export const BackofficeAdminPage: React.FC = () => {
               TAB: GENERADOR DE CONTENIDO PARA INSTAGRAM CON NANO BANANA 2
              ================================================================= */}
           {activeTab === 'instagram_ai' && <InstagramContentGenerator />}
+
+          {/* =================================================================
+              TAB: LICENCIA COMERCIAL (FLEX / ONE) & SOLICITUDES DE CAMBIO
+             ================================================================= */}
+          {activeTab === 'license_billing' && <LicenseAndChangesTab />}
         </main>
 
         {/* RIGHT LIVE SPLIT-SCREEN DISPLAY PLAYER SIMULATOR */}

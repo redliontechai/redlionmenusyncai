@@ -1,4 +1,10 @@
 import { MenuAppState } from '../types/menu';
+import { APP_EDITION } from '../config/edition';
+
+function isoDateDaysFromNow(days: number): string {
+  const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
+}
 
 export const DEMO_PROMO_VIDEOS = [
   {
@@ -55,6 +61,18 @@ export const INITIAL_MENU_STATE: MenuAppState = {
       default_promo_video_title: '¡PARRILLA EN VIVO & SMASH BURGERS!',
       default_promo_video_subtitle:
         'Pregunta en caja por el Combo Royal con Pinta Artesanal Helada',
+    },
+    license: {
+      edition: APP_EDITION,
+      billing_cycle: APP_EDITION === 'one' ? 'one_time' : 'monthly',
+      starts_at: isoDateDaysFromNow(0),
+      expires_at: APP_EDITION === 'one' ? null : isoDateDaysFromNow(30),
+      hosting_mode: 'redlion_annual',
+      domain_bound: 'menu.redliongrill.com',
+      notes:
+        APP_EDITION === 'one'
+          ? 'Licencia permanente Pago Único. Modificaciones facturadas por evento.'
+          : 'Renta activa con autogestión de precios y agotados.',
     },
   },
   branches: [
@@ -486,6 +504,20 @@ export const INITIAL_MENU_STATE: MenuAppState = {
       source: 'Backoffice Admin',
       message: 'Oferta Relámpago con Video & Audio activada: "2x1 EN PINTAS IMPERIAL AMBER ALE"',
       latencyMs: 38,
+    },
+  ],
+  changeRequests: [
+    {
+      id: 'chg-init-1',
+      client_name: 'Red Lion Smokehouse & Craft Grill',
+      edition: APP_EDITION,
+      type: 'design_change',
+      description: 'Ajuste de colores de temporada y banner promocional de verano',
+      amount_usd: 150,
+      status: 'published',
+      invoice_ref: 'FAC-2026-001',
+      created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
+      updated_at: new Date(Date.now() - 86400000 * 2).toISOString(),
     },
   ],
   lastSyncedAt: new Date().toISOString(),
