@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Lion AI — Aplicaciones de Negocios, Menús Digitales e Instalaciones</title>
+  <meta name="description" content="Portales y aplicaciones de negocios a la medida: Red Lion MenuSync (FLEX y ONE), instalación de pantallas TV comerciales y servicios por temporada." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --border: #27272f;
+      --red: #dc2626;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+
+    /* Ambient glow */
+    .glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(220,38,38,.18), transparent 42%),
+        radial-gradient(circle at 88% 25%, rgba(245,158,11,.14), transparent 40%);
+    }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9,9,11,.86); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 1.15rem; letter-spacing: -.01em; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--red), var(--amber));
+      display: grid; place-items: center; font-size: 1.2rem; box-shadow: 0 6px 20px rgba(220,38,38,.35);
+    }
+    .brand small { display: block; font-size: .7rem; font-weight: 600; color: var(--amber); letter-spacing: .06em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: .9rem; color: var(--muted); font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 12px; font-weight: 800; font-size: .9rem;
+      transition: transform .15s, opacity .15s, background .15s; cursor: pointer; border: none;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(90deg, var(--red), var(--amber)); color: #fff; box-shadow: 0 8px 28px rgba(220,38,38,.3); }
+    .btn-ghost { background: var(--surface-2); color: #fff; border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Hero */
+    section { position: relative; z-index: 1; }
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase;
+      background: rgba(245,158,11,.12); color: var(--amber); border: 1px solid rgba(245,158,11,.35);
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.08;
+      letter-spacing: -.025em; max-width: 900px; margin: 0 auto 18px;
+    }
+    h1 span {
+      background: linear-gradient(90deg, #fff, var(--amber));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--muted);
+      max-width: 700px; margin: 0 auto 30px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    /* Section titles */
+    .sec { padding: 54px 0; }
+    .sec-head { margin-bottom: 28px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+    .sec-head h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); font-weight: 900; letter-spacing: -.02em; }
+    .sec-head p { color: var(--muted); max-width: 560px; font-size: .95rem; }
+
+    /* Cards Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 26px; display: flex; flex-direction: column; gap: 14px;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: rgba(245,158,11,.5); transform: translateY(-2px); }
+    .card.featured {
+      background: linear-gradient(145deg, #1b1111, #141418);
+      border-color: rgba(245,158,11,.55); box-shadow: 0 12px 40px rgba(220,38,38,.12);
+    }
+    .badge {
+      display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 999px;
+      font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .b-amber { background: rgba(245,158,11,.15); color: var(--amber); border: 1px solid rgba(245,158,11,.4); }
+    .b-green { background: rgba(16,185,129,.15); color: #34d399; border: 1px solid rgba(16,185,129,.4); }
+    .b-red { background: rgba(220,38,38,.18); color: #fca5a5; border: 1px solid rgba(220,38,38,.45); }
+    .card h3 { font-size: 1.25rem; font-weight: 900; }
+    .card p { color: var(--muted); font-size: .92rem; }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: .9rem; color: #d4d4d8; }
+    .list li::before { content: "✓ "; color: var(--amber); font-weight: 900; }
+    .card-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* Tailored banner */
+    .tailor {
+      background: linear-gradient(135deg, #1c1010, #16141d);
+      border: 1px solid rgba(245,158,11,.4); border-radius: 26px;
+      padding: 36px 30px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px; align-items: center;
+    }
+    .tailor h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 900; margin-bottom: 10px; }
+    .tailor h2 span { color: var(--amber); }
+    .tailor p { color: #d4d4d8; font-size: .98rem; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .step { background: rgba(9,9,11,.7); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .step b { color: var(--amber); font-size: .85rem; display: block; margin-bottom: 4px; }
+    .step span { font-size: .82rem; color: var(--muted); }
+
+    /* Seasonal Strip */
+    .season-card {
+      background: var(--surface); border: 1px dashed rgba(245,158,11,.45);
+      border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .season-card h4 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .season-card p { font-size: .88rem; color: var(--muted); }
+
+    /* Contact / Footer */
+    .contact-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 26px;
+      padding: 36px 28px; text-align: center;
+    }
+    .contact-box h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; margin-bottom: 10px; }
+    .contact-box p { color: var(--muted); max-width: 580px; margin: 0 auto 22px; }
+    .email-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px; border-radius: 14px; background: var(--bg);
+      border: 1px solid rgba(245,158,11,.45); font-family: monospace; font-size: 1.05rem; font-weight: 700; color: var(--amber);
+    }
+    footer {
+      position: relative; z-index: 1; margin-top: 40px;
+      border-top: 1px solid var(--border); padding: 24px 0;
+      font-size: .82rem; color: var(--muted);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .tailor { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#" class="brand">
+        <span class="brand-icon">🦁</span>
+        <span>Red Lion AI <small>Business Portals &amp; Digital Signage</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#aplicaciones">Aplicaciones</a>
+        <a href="#instalaciones">Instalaciones</a>
+        <a href="#temporada">Servicios de Temporada</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a href="mailto:info@redlionai.com?subject=Cotizacion%20Red%20Lion%20AI" class="btn btn-primary">
+        Solicitar Cotización
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <span class="pill">🚀 Portal Oficial • redlionai.com</span>
+        <h1>Aplicaciones de Negocios y <span>Menús Digitales a la Medida</span></h1>
+        <p>
+          Diseñamos portales web, sistemas de menús digitales 4K para restaurantes e instalaciones profesionales de pantallas.
+          Sin plantillas genéricas: cada cliente recibe un traje a la medida.
+        </p>
+        <div class="hero-cta">
+          <a href="#aplicaciones" class="btn btn-primary">Ver Aplicaciones y Planes</a>
+          <a href="mailto:info@redlionai.com?subject=Demo%20Red%20Lion%20MenuSync" class="btn btn-ghost">
+            ✉️ info@redlionai.com
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- APLICACIONES DE NEGOCIOS -->
+    <section class="sec" id="aplicaciones">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>Nuestras Aplicaciones y Portales</h2>
+            <p>Soluciones listas para operar 24/7 en tu negocio con respaldo offline y soporte directo.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- MenuSync FLEX -->
+          <article class="card featured">
+            <span class="badge b-green">Suscripción · Mensual / Trimestral / Semestral</span>
+            <h3>Red Lion MenuSync FLEX</h3>
+            <p>Menús digitales 4K para TVs de restaurantes con control total desde tu celular o PC.</p>
+            <ul class="list">
+              <li>Cambios de precios y agotados (86) en &lt;1 segundo</li>
+              <li>Ofertas Relámpago, horarios automáticos y video con audio</li>
+              <li>Modo Offline de hasta 35 días si se corta el internet</li>
+              <li>Ideal para negocios con cambios frecuentes</li>
+            </ul>
+            <div class="card-foot">
+              <strong style="color:var(--amber)">Desde $25 / mes</strong>
+              <a href="https://menu.redlionai.com/admin" class="btn btn-ghost" style="padding:8px 14px;font-size:.8rem">Portal FLEX →</a>
+            </div>
+          </article>
+
+          <!-- MenuSync ONE -->
+          <article class="card">
+            <span class="badge b-amber">Pago Único · Cartelera Fija</span>
+            <h3>Red Lion MenuSync ONE</h3>
+            <p>Un solo pago por tu menú digital diseñado a la medida. Cero distracciones en pantalla.</p>
+            <ul class="list">
+              <li>Modo cartelera fija 24/7 sin botones visibles en la TV</li>
+              <li>Diseño individual desde lienzo en blanco</li>
+              <li>Garantía de 30 días tras la instalación</li>
+              <li>Actualizaciones futuras bajo solicitud y tarifario claro</li>
+            </ul>
+            <div class="card-foot">
+              <strong style="color:var(--amber)">Pago único</strong>
+              <a href="mailto:info@redlionai.com?subject=Cotizacion%20MenuSync%20ONE" class="btn btn-ghost" style="padding:8px 14px;font-size:.8rem">Cotizar ONE →</a>
+            </div>
+          </article>
+
+          <!-- Portales a la Medida -->
+          <article class="card">
+            <span class="badge b-red">Software &amp; IA</span>
+            <h3>Portales de Negocios a la Medida</h3>
+            <p>Webs corporativas, catálogos digitales, automatizaciones con IA y contenido para redes sociales.</p>
+            <ul class="list">
+              <li>Portales rápidos alojados en infraestructura global Cloudflare</li>
+              <li>Generación de contenido visual promocional con IA</li>
+              <li>Integración con correo corporativo y WhatsApp</li>
+              <li>Escalable según crece tu empresa</li>
+            </ul>
+            <div class="card-foot">
+              <strong style="color:var(--amber)">A la medida</strong>
+              <a href="mailto:info@redlionai.com?subject=Portal%20de%20Negocio" class="btn btn-ghost" style="padding:8px 14px;font-size:.8rem">Consultar →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAJE A LA MEDIDA -->
+    <section class="sec" id="instalaciones">
+      <div class="wrap">
+        <div class="tailor">
+          <div>
+            <span class="badge b-amber" style="margin-bottom:12px">Instalación Llave en Mano</span>
+            <h2>No vendemos una armadura. Hacemos un <span>traje a la medida</span>.</h2>
+            <p>
+              Nos encargamos de todo: montaje físico de televisores comerciales (43" a 75"+),
+              configuración de reproductores 24/7 (Fire TV / Signage Stick / Android TV / Raspberry Pi),
+              calibración de imagen 16:9 y pruebas en sitio hasta dejar tu local brillando.
+            </p>
+          </div>
+          <div class="steps">
+            <div class="step"><b>1. Diagnóstico</b><span>Medimos tu espacio, luz y cantidad de pantallas.</span></div>
+            <div class="step"><b>2. Diseño Único</b><span>Creamos tu menú desde un lienzo en blanco.</span></div>
+            <div class="step"><b>3. Instalación TV</b><span>Montaje, red privada, audio y modo Kiosk 24/7.</span></div>
+            <div class="step"><b>4. Soporte Directo</b><span>Entrenamiento a tu equipo y soporte continuo.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICIOS POR TEMPORADA -->
+    <section class="sec" id="temporada">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>Servicios por Temporada</h2>
+            <p>Campañas y refuerzos especiales para fechas clave en las que tu negocio vende más.</p>
+          </div>
+          <span class="badge b-amber">Actualizado cada estación</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="season-card">
+            <span class="badge b-red">Campañas Especiales</span>
+            <h4>🎄 Menús y Spots de Temporada</h4>
+            <p>Rediseño visual temático para Navidad, Verano, San Valentín, Super Bowl o aniversarios de tu restaurante.</p>
+          </div>
+          <div class="season-card">
+            <span class="badge b-amber">Video + Audio HD</span>
+            <h4>🎬 Producción de Spots 16:9</h4>
+            <p>Videos promocionales con precios animados y pista musical estéreo listos para tus pantallas de 55" y 75".</p>
+          </div>
+          <div class="season-card">
+            <span class="badge b-green">Mantenimiento Preventivo</span>
+            <h4>🛠️ Revisión y Calibración de TVs</h4>
+            <p>Limpieza, actualización de reproductores, verificación de red Wi-Fi y optimización de brillo y audio en el local.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="sec" id="contacto">
+      <div class="wrap">
+        <div class="contact-box">
+          <h2>¿Listo para modernizar tu negocio?</h2>
+          <p>
+            Escríbenos a nuestro correo oficial para agendar una demostración en vivo, cotizar tu instalación o activar un servicio de temporada.
+          </p>
+          <a href="mailto:info@redlionai.com" class="email-pill">✉️ info@redlionai.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>© 2026 <strong>Red Lion AI</strong> (redlionai.com) — Todos los derechos reservados.</span>
+      <span>Correo oficial: <a href="mailto:info@redlionai.com" style="color:var(--amber)">info@redlionai.com</a></span>
+    </div>
+  </footer>
+</body>
+</html>

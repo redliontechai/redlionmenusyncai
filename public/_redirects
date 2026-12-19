@@ -1,0 +1,5 @@
+# Cloudflare Pages SPA routing (Red Lion MenuSync)
+# Garantiza que /admin y /player funcionen al refrescar en cualquier TV o navegador
+/lienzo.html /lienzo.html 200
+/videos/* /videos/:splat 200
+/* /index.html 200
